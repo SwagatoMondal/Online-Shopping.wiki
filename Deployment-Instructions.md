@@ -1,1 +1,0 @@
-This WIKI will contain instructions to help you deploy your Django application on to your remote server.
