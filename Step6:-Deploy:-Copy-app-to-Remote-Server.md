@@ -77,9 +77,123 @@ python manage.py runserver 0.0.0.0:8000
 To verify go to your browser and open `<remote IP-address>:8000`.
 
 ### Install Apache and WSGI
+NOTE : Remain in virtual environment to continue the process.
 ```
 sudo apt-get install apache2
 sudo apt-get install libapache2-mod-wsgi-py3
 ```
 
-#### Configure Apache Web Server
+### Configure Apache Web Server
+NOTE : Remain in virtual environment to continue the process.
+```
+// Move to directory
+cd /etc/apache2/sites-available/
+
+// Copy one of the config file into a new file (first arg is a default config file, second arg is a new file)
+sudo cp 000-default.conf django_project.conf
+
+// Edit the configuration file now
+sudo nano django_project.conf
+```
+In the edit window, add the following rules just before the end of `VirtualHost` tag as follows -
+```
+Alias /static /home/username/project_location/static
+<Directory /home/username/project_location/static>
+    Required all granted
+</Directory>
+// Similarly for any other directories
+
+// Add wsgi.py file for interaction between apache & Django
+<Directory /home/username/project_location/project_name>
+    <Files wsgi.py>
+        Required all granted
+    </Files>
+</Directory>
+
+// Add daemon (recommended by Django official documentation)
+WSGIScriptAlias / /home/username/project_location/project_name/wsgi.py
+WSGIDaemonProcess django_app python-path=/home/username/project_location python-home=/home/username/project_location/venv
+WSGIProcessGroup django_app
+```
+Save and exit the edit mode.
+
+### Enable site through Apache
+```
+// Enable site
+sudo a2ensite project_name
+
+// Disable default config
+sudo s2dissite 000-default.conf
+```
+
+### Some more permissions for storage files/folders
+```
+// For your DB (Apache will become group owner of this file)
+sudo chown :www-data project_location/db.sqlite3
+
+// Set permission for the same
+sudo chmod 664 project_location/db.sqlite3
+
+// Add owner for project folder itself
+sudo chown :www-data project_location/
+sudo chmod 775 project_location/
+
+// Verify using ls -la command to check for owner & group
+
+// Also add for any folder(s) which might contain data like images uploaded by user (let's assume folder name is media)
+sudo chown -R :www-data project_location/media/
+sudo chmod -R 775 project_location/media/
+```
+
+### Store your sensitive information in config file
+
+#### Store information
+If your project contains sensitive information such as keys, credentials then you should create a config file as mentioned below -
+```
+sudo touch /etc/app_name/config.json
+
+// Grab your secret key from settings.py file 'SECRET_KEY' add to JSON
+{
+   "SECRET_KEY": "<secret-key>
+   // Other similar info (if any)
+}
+```
+
+#### Use stored information
+Now open the `settings.py` file in edit mode and add the following -
+```
+import os
+// New changes
+import json
+
+with open('/etc/app_name/config.json') as config_file:
+    config = json.load(config_file)
+
+// Other Code ...
+SECRET_KEY = config['SECRET_KEY']
+
+# SECURITY WARNING:
+DEBUG = False
+
+// Any other similar usage needs to updated
+```
+Now save and exit.
+
+## Final steps
+
+### Remove the 8000 allowed port in firewall
+```
+sudo ufw delete allow 8000
+```
+
+### Allow HTTP traffic
+```
+sudo ufw allow http/tcp
+```
+
+### Restart your Apache server
+```
+sudo service apache2 restart
+```
+
+Try using your IP address (only without port) on your browser and you should see your website. Now you can test your functionality.
