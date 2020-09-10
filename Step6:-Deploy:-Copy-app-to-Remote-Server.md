@@ -197,3 +197,5 @@ sudo service apache2 restart
 ```
 
 Try using your IP address (only without port) on your browser and you should see your website. Now you can test your functionality.
+
+If everything works you're all set. You can also refer to the [official documentation checklist page](https://docs.djangoproject.com/en/3.1/howto/deployment/checklist/) for reference.
