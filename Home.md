@@ -5,4 +5,4 @@ This documentation will help you get started on deploying your Django WebServer 
    * [Setup SSH-Key](https://github.com/SwagatoMondal/Online-Shopping/wiki/Step3:-Setup-SSH-Key)
    * [Revoke root login and password login](https://github.com/SwagatoMondal/Online-Shopping/wiki/Step4:-Revoke-root-login-&-password-login)
    * [Setup Firewall for remote server](https://github.com/SwagatoMondal/Online-Shopping/wiki/Step5:-Setup-Firewall-for-your-Remote-Server)
-6. [Deploy your app](https://github.com/SwagatoMondal/Online-Shopping/wiki/Step6:-Deploy:-Copy-app-to-Remote-Server)
+* [Deploy your app](https://github.com/SwagatoMondal/Online-Shopping/wiki/Step6:-Deploy:-Copy-app-to-Remote-Server)
